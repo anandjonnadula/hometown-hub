@@ -1,0 +1,45 @@
+# Local one-command run: docker compose up --build   ->  http://localhost:5000
+# Seed demo data:          docker compose exec app node src/seed/seed.js --force
+#
+# Before the first run, create a file named .env next to this docker-compose.yml with a
+# random JWT signing secret of at least 32 characters (it is never committed):
+#   JWT_SECRET=<paste the output of: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))">
+# Compose reads that file automatically and refuses to start without it, so no deploy
+# ever runs with a publicly known secret. Optional: APP_TIMEZONE (default Asia/Kolkata).
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '5000:5000'
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/hometown-hub
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (32+ random characters) in a .env file next to docker-compose.yml}
+      CLIENT_URL: http://localhost:5000
+      COOKIE_SECURE: 'false'
+      SERVE_CLIENT: 'true'
+      # Exposed directly on port 5000 with no proxy in front, so leave TRUST_PROXY at its default (0).
+      DEMO_MODE: 'true'
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+    volumes:
+      - uploads:/app/server/uploads
+
+volumes:
+  mongo-data:
+  uploads:

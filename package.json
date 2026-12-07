@@ -1,0 +1,22 @@
+{
+  "name": "hometown-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hometown Hub - a digital community platform that connects people from the same city, town or village",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n api,web -c auto \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix client run build && cross-env SERVE_CLIENT=true npm --prefix server start"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0"
+  }
+}

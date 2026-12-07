@@ -1,0 +1,198 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Design tokens - "Hometown dusk": terracotta sunsets, peacock teal,
+   warm paper neutrals.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --color-brand-50: #fff5ef;
+  --color-brand-100: #ffe8db;
+  --color-brand-200: #ffcdb3;
+  --color-brand-300: #ffa880;
+  --color-brand-400: #fb7f4d;
+  --color-brand-500: #f05f2a;
+  --color-brand-600: #dc4716;
+  --color-brand-700: #b63713;
+  --color-brand-800: #912f17;
+  --color-brand-900: #762a16;
+  --color-brand-950: #401208;
+
+  --color-teal-50: #effefb;
+  --color-teal-100: #c8fff4;
+  --color-teal-200: #91fee9;
+  --color-teal-300: #53f5dc;
+  --color-teal-400: #1fe0c8;
+  --color-teal-500: #06c4af;
+  --color-teal-600: #029e8f;
+  --color-teal-700: #077e74;
+  --color-teal-800: #0b645e;
+  --color-teal-900: #0e534d;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-soft: 0 1px 2px rgb(41 24 12 / 0.04), 0 4px 16px -4px rgb(41 24 12 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(41 24 12 / 0.04), 0 18px 40px -12px rgb(41 24 12 / 0.18);
+  --shadow-glow: 0 10px 40px -10px rgb(240 95 42 / 0.55);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-gradient: gradient-pan 12s ease infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(1deg); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* Semantic surface tokens that flip with the theme */
+:root {
+  --bg: #fbf8f4;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f0ea;
+  --surface-3: #ece5dc;
+  --border: #e9e1d7;
+  --border-strong: #d8ccbe;
+  --text: #1f1712;
+  --text-muted: #6f6157;
+  --text-subtle: #9a8b80;
+  --ring: rgb(240 95 42 / 0.45);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e0c0b;
+  --bg-elevated: #171412;
+  --surface: #171412;
+  --surface-2: #211d1a;
+  --surface-3: #2c2723;
+  --border: #2d2824;
+  --border-strong: #3d3631;
+  --text: #f6efe8;
+  --text-muted: #b3a69b;
+  --text-subtle: #7f7369;
+  --ring: rgb(251 127 77 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: rgb(240 95 42 / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button, [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-(--shadow-soft);
+  }
+  /* The prefixed property must come first: Lightning CSS keeps only the last of the
+     pair, and the unprefixed one is what Chromium and Firefox read. The fairly opaque
+     fallback keeps text legible where blur is unsupported or disabled. */
+  .glass {
+    background: color-mix(in oklab, var(--bg-elevated) 86%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+  }
+  .text-gradient {
+    @apply bg-linear-to-r from-brand-500 via-brand-400 to-amber-400 bg-clip-text text-transparent;
+  }
+  .bg-brand-gradient {
+    background-image: linear-gradient(135deg, #fb7f4d 0%, #f05f2a 45%, #dc4716 100%);
+  }
+  .bg-mesh {
+    background-image:
+      radial-gradient(at 12% 18%, rgb(251 127 77 / 0.28) 0px, transparent 50%),
+      radial-gradient(at 88% 8%, rgb(6 196 175 / 0.2) 0px, transparent 45%),
+      radial-gradient(at 70% 88%, rgb(251 191 36 / 0.18) 0px, transparent 50%),
+      radial-gradient(at 8% 92%, rgb(240 95 42 / 0.14) 0px, transparent 45%);
+  }
+  .bg-dots {
+    background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .skeleton {
+    @apply rounded-lg;
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .link {
+    @apply font-semibold text-brand-600 underline-offset-4 transition hover:underline dark:text-brand-400;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,40 @@
+# Render Blueprint: deploys the Express API.
+# Render dashboard -> New -> Blueprint -> pick this repo. Then fill in the secret values.
+services:
+  - type: web
+    name: hometown-hub-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_URL
+        sync: false
+      - key: COOKIE_SAMESITE
+        value: lax
+      # Number of proxies in front of Express. The recommended deploy (docs/TECHNICAL.md, Option A)
+      # is Vercel rewrite -> Render load balancer -> Express, which is 2 hops. Use '1' if browsers
+      # call this Render service directly (no Vercel rewrite). Never set it above the real hop count.
+      - key: TRUST_PROXY
+        value: '2'
+      # Public demo: the seeded demo accounts cannot have their password, status or role changed.
+      - key: DEMO_MODE
+        value: 'true'
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

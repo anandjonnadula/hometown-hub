@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# builds
+client/dist/
+dist/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# user uploads (local fallback storage)
+server/uploads/
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# test & tooling output
+coverage/
+.claude/settings.local.json
+docs/screenshots/_tmp/
